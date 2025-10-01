@@ -1,0 +1,86 @@
+Soit la table suivante :
+
++-----------+
+| Stock     |
++-----------+
+| id_lot    |
+| type_prod |
+| Q         |
+| date      |
++-----------+
+
+CREATE TABLE Stock (id_lot, type_prod, Q, date);
+
+1) Écrivez les requêtes affichant :
+    a) le nombre total de lots distincts.
+    b) la quantité totale de produits.
+    c) la date du lot le plus ancien.
+
+1)
+    a) SELECT COUNT(DISTINCT id_lot) FROM Stock;
+    b) SELECT SUM(Q) FROM Stock;
+    c) SELECT MIN(date) FROM Stock;
+
+Il est préférable d'utiliser MIN au lieu de ORDER BY + LIMIT 1 car requiert moins d'opérations (recherche du minimum vs trie), bien qu'en réalité le SGBD est capable de réécrire les requêtes qu'on lui donne pour les optimiser, mais il convient de ne pas trop compter dessus.
+
+2) Écrivez les requêtes affichant :
+    a) le nombre total de lots distincts par date.
+    b) la quantité totale de produits par type de produits.
+    c) la date du lot le plus ancien par type de produits et parmis les pizza et les burger.
+
+2)
+    a) SELECT COUNT(DISTINCT id_lot) FROM Stock GROUP BY date;
+    b) SELECT SUM(Q) FROM Stock GROUP BY type_prod;
+    c) SELECT MIN(date) FROM Stock WHERE type_prod IN ('pizza', 'burger') GROUP BY type_prod;
+
+Il est possible d'utiliser HAVING ou WHERE.
+- WHERE évalue la condition à chaque entrée et évite de calculer inutilement l'agrégation pour des lignes qui seront exclues.
+- HAVING calcule l'agrégation pour toutes les lignes mais n'évalue la condition que pour chaque ligne.
+
+Dans ce cas de figure, il convient d'utiliser WHERE pour éviter des calculs inutiles d'agrégations. Si l'évaluation de la condition à chaque entrée était plus coûteuse que les calculs d'agrégations, dans ce cas HAVING pourrait être utilisé.
+
+3) Écrivez les requêtes permettant de représenter les situations suivantes :
+    a) Nous avons reçu un nouveau lot aujourd'hui, contenenant 50 pizza. Ce lot prendra l'identifiant 8.
+    b) Dans le lot 8, 5 pizza étaient âbimées, nous les avons donc retirées.
+    c) Toutes les pizza doivent sont déstockées.
+
+3)
+    a) INSERT INTO Stock VALUES (8, 'pizza', 50, Date());
+    b) UPDATE Stock SET Q = Q-5 WHERE id_lot == 8;
+    c) DELETE FROM Stock WHERE type_prod == 'pizza';
+	
+4) Écrivez les requêtes permettant de répondre aux problématiques suivantes :
+    a) les produits pour lesquels je vais prochainement être en rupture de stock (quantité totale inférieure à 5).
+    b) la quantité de produits périmés de chaque types (date < X).
+    c) la quantité de pizza reçue chaque jour.
+
+4)
+    a) SELECT type_prod, SUM(Q) as total FROM Stock HAVING total < 5;
+    b) SELECT type_prod, SUM(Q) FROM Stock WHERE date < X GROUP BY type_prod;
+    c) SELECT date, SUM(Q) FROM Stock WHERE type_prod == 'pizza' GROUP BY date;
+
+5) Écrivez les requêtes permettant de répondre aux problématiques suivantes :
+    a) Des erreurs se sont glissées dans la base de données, la date de livraison de certains lots est postérieure à la date actuelle. Pour limiter la casse, on les remplacera pas la date d'aujourd'hui.
+    b) les différents types de produits n'ont pas une casse uniforme. Corrigez la casse de tous les types de produits qui ne sont pas en minuscules.
+    c) nous avons reçu un lot de 15 burger, nous ne précisons ni la date ni d'identifiant de lot.
+
+5)
+    a) UPDATE Stock SET date = DATE() WHERE date > DATE();
+    b) UPDATE Stock SET type_prod = LOWER(type_prod) WHERE type_prod !=  LOWER(type_prod);
+    c) INSERT INTO Stock (type_prod, Q) VALUES ('burger', 15);
+
+6) Écrivez une requête affichant :
+
+Par type de produits, la quantité totale de produit exprimée en douzaine, dans une colonne nommée nb12, avec le type de produit en majuscule et la liste des dates de livraisons concaténées, pour les lots reçus avant ces dernières 48h, seulement pour les pizza et les burger et seulement pour les type de produits dont on a au moins une douzaine. Le tout trié par le nombre de douzaines, en se limitant aux 5 premières lignes.
+
+SELECT SUM(Q)/12 as nb12, UPPER(type_prod), GROUP_CONCAT(date)
+  FROM Stock
+  WHERE     type_prod IN ('pizza', 'burger')
+        -- plusieurs moyens possibles.
+        AND UNIXEPOCH( TIMEDIFF(DATE(), date) ) > 48*3600
+        AND UNIXEPOCH( DATE() ) - UNIXEPOCH(date) > 48*3600
+        AND date < DATE('now', '-2 day');
+  GROUP BY type_prod
+  HAVING nb12 >= 1
+  ORDER BY type_prod
+  LIMIT 5 -- inutile.

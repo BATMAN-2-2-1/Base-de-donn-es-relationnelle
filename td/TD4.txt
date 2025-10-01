@@ -1,0 +1,16 @@
+
+1) Affichez le nom de chaque type de pizza avec sa base.
+
+2) Affichez les toppings d'une pizza d'identifiant X.
+
+3) Affichez les identifiants des types de pizza avec leurs toppings concaténés.
+
+4) Affichez chaque type de pizza avec leurs différentes informations (nom, pate, base, toppings)
+
+5) Affichez, pour chaque type de pizza, son nom et son nombre total de pizza commandé.
+
+6) Pour chaque dimension de pizza affichez le nombre total de pizza livrées.
+
+7) Affichez classement des clients par le nombre de livraisons.
+
+8) Affichez classement des clients par le nombre de pizza livrées.

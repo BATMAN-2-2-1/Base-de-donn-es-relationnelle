@@ -1,0 +1,23 @@
+TD3
+
+1) Représentez le contexte suivant sous la forme d'un diagramme.
+
+Une entreprise établi des contrat entre des Clients et ses Commerciaux.
+Cette entreprise a différents type d'employés :
+- des Commerciaux ;
+- des RH
+- des Managers.
+
+2) Créez les requêtes SQL permettant de créer les tables ci-dessus.
+
+1) Représentez le contexte suivant sous la forme d'un diagramme.
+
+Une pizzaria permet à des clients particuliers de passer des commandes de pizza, avec, en option, une livraison à une date et lieu choisie.
+
+Les pizza sont de différentes tailles (16,22,33,45,50) et de différent types.
+Les type de pizza ont un nom et son composée :
+- d'une pate (fine ou épaisse) ;
+- d'une base (crème, barbecue, salsa, tomate, etc) ;
+- et de plusieurs toppings (oeuf, jambon, poivron, oignons, etc).
+
+2) Créez les requêtes SQL permettant de créer les tables ci-dessus.

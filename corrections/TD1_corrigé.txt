@@ -1,0 +1,73 @@
+Soit les tables suivantes :
+
++----------+   +---------+   +---------+
+| Produits |   | Users   |   | Ventes  |
++----------+   +---------+   +---------+
+| id_prod  |   | id_user |   | id_prod |
+| nom      |   | prenom  |   | id_user |
+| #        |   | age     |   | date    |
++----------+   +---------+   +---------+
+
+CREATE TABLE Produits (id_prod, nom    , `#`);
+CREATE TABLE Users    (id_user, prenom , age);
+CREATE TABLE Ventes   (id_prod, id_user, date);
+
+1) Écrivez une requête affichant :
+    a) le nom et quantité des produits ;
+    b) le prénom et âge des utilisateurs ;
+    c) l'ensemble des données des ventes.
+
+1)
+    a) SELECT nom, `#` FROM Produits;
+    b) SELECT prenom, age FROM Users;
+    c) SELECT * FROM Ventes;
+
+2) Écrivez une requête affichant :
+    a) le nom et quantité des produits où l'identifiant est positif ;
+    b) le prénom et âge des utilisateurs où l'identifiant est strictement positif ;
+    c) l'ensemble des données des ventes où l'identifiant de l'utilisateur est 102.
+
+2)
+    a) SELECT nom, `#` FROM Produits WHERE id_prod >= 0;
+    b) SELECT prenom, age FROM Users WHERE id_user > 0;
+    c) SELECT * FROM Ventes WHERE id_user == 102;
+
+3) Écrivez une requête affichant :
+    a) le nom et quantité des produits où l'identifiant est positif OU le nom n'est pas renseigné;
+    b) le prénom et âge des utilisateurs où l'identifiant est strictement positif sans doublons ;
+    c) l'ensemble des données des ventes où l'identifiant de l'utilisateur est 102 ET l'identifiant de produit est renseigné.
+
+3)
+    a) SELECT nom, `#` FROM Produits WHERE id_prod >= 0 OR nom IS NULL;
+    b) SELECT DISTINCT prenom, age FROM Users WHERE id_user > 0;
+    c) SELECT * FROM Ventes WHERE id_user == 102 AND id_prod IS NOT NULL;
+
+4) Écrivez une requête affichant :
+    a) le nom et l'identifiant des produits où l'identifiant est différent de 42.
+    b) le prénom et âge des utilisateurs en affichant l'âge en mois.
+    c) l'ensemble des données des ventes où l'identifiant de l'utilisateur est le double de l'identifiant du produit.
+
+4)
+    a) SELECT nom, id_prod FROM Produits WHERE id_prod != 42;
+    b) SELECT prenom, age*12 as `age (en mois)` FROM Users;
+    c) SELECT * FROM Ventes WHERE id_user == 2*id_prod;
+
+5) Écrivez une requête affichant :
+    a) le nom et l'identifiant des produits où l'identifiant est compris entre 10 et 24 inclus.
+    b) le prénom et âge des utilisateurs où le prénom se termine par un T.
+    c) l'ensemble des données des ventes où l'identifiant du produit est 4, 6, 7, ou 18.
+
+5)
+    a) SELECT nom, id_prod FROM Produits WHERE id_prod BETWEEN 10 AND 24;
+    b) SELECT prenom, age FROM Users WHERE prenom LIKE '%T';
+    c) SELECT * FROM Ventes WHERE id_prod IN (4, 6, 7, 18);
+
+6) Écrivez une requête affichant :
+    a) 5 produits à partir du 6ème (inclus) [i.e. en ignorant les 5 premiers].
+    b) les 10 utilisateurs les plus âgés.
+    c) les ventes triés par l'identifiant du produit puis par l'identifiant de l'utilisateur.
+
+6)
+    a) SELECT * FROM Produits LIMIT 5 OFFSET 5;
+    b) SELECT * FROM Users ORDER BY age DESC LIMIT 10;
+    c) SELECT * FROM Ventes ORDER BY id_prod, id_user;

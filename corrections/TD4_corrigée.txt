@@ -1,0 +1,79 @@
+
+1) Affichez le nom de chaque type de pizza avec sa base.
+
+1)
+
+SELECT TypesPizza.nom, Bases.nom FROM TypesPizza INNER JOIN Bases USING(id_base);
+
+2) Affichez les toppings d'une pizza d'identifiant X.
+
+2)
+
+SELECT Toppings.nom
+  FROM DetailsTypePizza INNER JOIN Toppings USING(id_topping)
+ WHERE id_type_pizza == X;
+
+Aussi possible :
+
+SELECT Toppings.nom
+  FROM DetailsTypePizza INNER JOIN Toppings
+	     		ON  DetailsTypePizza.id_topping == Toppings.id_topping
+	      		AND id_type_pizza == X;
+
+La seconde solution permet de préfiltrer les entrées AVANT la jointure.
+En théorie la première solution devrait être moins performante, mais le SGDB est capable d'optimiser la clause WHERE dans les requêtes INNER JOIN, en préfiltrant les tables avant jointure.
+
+3) Affichez les identifiants des types de pizza avec leurs toppings concaténés.
+
+3)
+SELECT id_type_pizza, GROUP_CONCAT(Toppings.nom) as toppings
+  FROM DetailsTypePizza INNER JOIN Toppings USING(id_topping)
+ GROUP BY id_type_pizza;
+
+4) Affichez chaque type de pizza avec leurs différentes informations (nom, pate, base, toppings)
+
+4)
+
+SELECT TypesPizza.nom, pate, Bases.nom, GROUP_CONCAT(Toppings.nom) as toppings
+  FROM TypesPizza INNER JOIN Bases            USING(id_base)
+		  INNER JOIN DetailsTypePizza USING(id_type_pizza)
+  		  INNER JOIN Toppings         USING(id_topping)
+ GROUP BY id_type_pizza;
+
+
+Lorsque vous avez plusieurs jointures, pensez à bien indenter vos jointures afin que votre requête reste lisible.
+
+Aussi, les jointures étant exécutées de gauche à droite, il est préférable d'effectuer en premier les jointures qui ne rajouteront pas plus d'entrée à la table intermédiaire construite.
+
+Par exemple, il y a plusieurs entrée dans DetailsTypePizza pour un même type de pizza. Il convient donc d'effectuer cette jointure plutôt vers la fin.
+
+5) Affichez, pour chaque type de pizza, son nom et son nombre total de pizza commandé.
+
+SELECT TypesPizza.nom, COUNT(*) as nb_pizza_commandees
+  FROM TypesPizza INNER JOIN DetailsCommandes USING(id_type_pizza)
+ GROUP BY id_type_pizza;
+
+6) Pour chaque dimension de pizza affichez le nombre total de pizza livrées.
+
+SELECT taille, COUNT(*) as nb_pizza_livrees
+  FROM Livraisons INNER JOIN Commandes        USING(id_commande)
+                  INNER JOIN DetailsCommandes USING(id_type_pizza)
+ GROUP BY taille;
+
+7) Affichez classement des clients par le nombre de livraisons.
+
+SELECT Clients.nom, Clients.prenom, COUNT(*) as nb_livraisons
+  FROM Livraisons INNER JOIN Commandes USING(id_commande)
+                  INNER JOIN Clients   USING(id_client)
+ GROUP BY id_client
+ ORDER BY nb_livraisons DESC;
+
+
+8) Affichez classement des clients par le nombre de pizza livrées.
+
+SELECT Clients.nom, Clients.prenom, COUNT(*) as nb_pizza_livrees
+  FROM Livraisons INNER JOIN Commandes        USING(id_commande)
+                  INNER JOIN Clients          USING(id_client)
+                  INNER JOIN DetailsCommandes USING(id_commande)
+ GROUP BY id_client
+ ORDER BY nb_pizza_livree DESC;

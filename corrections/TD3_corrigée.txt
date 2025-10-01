@@ -1,0 +1,87 @@
+TD3
+
+1) Représentez le contexte suivant sous la forme d'un diagramme.
+
+Une entreprise établi des contrat entre des Clients et ses Commerciaux.
+Cette entreprise a différents type d'employés :
+- des Commerciaux ;
+- des RH
+- des Managers.
+
+1) Il convient d'avoir une table Employé regroupant les informations communes à tous les types d'employés (e.g. noms, prénoms).
+
+Des tables Commerciaux, RH, Managers peuvent être créées pour contenir des informations spécifiques à ces rôles, et feront référence à la table Employés.
+Leur clefs primaires seront aussi des clefs étrangères faisant référence à la table Employés.
+
+Une solution alternative serait de créer un champ "rôle" dans la table Employé, cependant :
+- En l'absence d'une table Commerciaux, il n'est pas possible d'ajouter une contrainte clef étrangère afin de garantir qu'un contrat ne puisse être établi qu'avec un commercial.
+- En présence d'une table Commerciaux, la redondance d'information fait qu'il est possible d'avoir un état incohérent de la base de donnée. Par exemple un employé ayant un rôle "commercial" dans la table Employés, mais sans être présent dans la table Commeriaux.
+- Un employé ne pourrait avoir qu'un seul rôle (la solution précédente permet à un employé d'en avoir plusieurs.
+
+Note: Il est possible pour un commercial de changer de rôle.
+Cependant, il n'est pas possible de le retirer de la table Commerciaux afin de conserver les contrats actuels.
+Deux solutions :
+- réattribuer les contrats à un autre commercial.
+- ajouter une colonne "actif" à la table Commerciaux afin d'indiquer les commerciaux qui ne sont plus en activité.
+
+2) Créez les requêtes SQL permettant de créer les tables ci-dessus.
+
+Attention, il faut créer les tables référencées avant de créer les tables les référençant. Il convient donc d'éviter les références circulaires lors de la conception d'une base de donnée.
+
+CREATE TABLE Employés ( id_employé INTEGER PRIMARY KEY AUTOINCREMENT,
+			nom        TEXT NOT NULL,
+			prénom     TEXT NOT NULL,
+			mail       TEXT NOT NULL ) STRICT;
+
+CREATE TABLE RH          ( id_rh         INTEGER PRIMARY KEY REFERENCES Employés) STRICT;
+CREATE TABLE Managers    ( id_manager    INTEGER PRIMARY KEY REFERENCES Employés) STRICT;
+CREATE TABLE Commerciaux ( id_commercial INTEGER PRIMARY KEY REFERENCES Employés) STRICT;
+
+CREATE TABLE Clients (id_client INTEGER PRIMARY KEY AUTOINCREMENT) STRICT;
+
+CREATE TABLE Contrats (id_contrat    INTEGER PRIMARY KEY AUTOINCREMENT,
+                       id_client     INTEGER NOT NULL REFERENCES Clients, 
+                       id_commercial INTEGER NOT NULL REFERENCES Commercials) STRICT;
+
+1) Représentez le contexte suivant sous la forme d'un diagramme.
+
+Une pizzaria permet à des clients particuliers de passer des commandes de pizza, avec, en option, une livraison à une date et lieu choisie.
+
+Les pizza sont de différentes tailles (16,22,33,45,50) et de différent types.
+Les type de pizza ont un nom et son composée :
+- d'une pate (fine ou épaisse) ;
+- d'une base (crème, barbecue, salsa, tomate, etc) ;
+- et de plusieurs toppings (oeuf, jambon, poivron, oignons, etc).
+
+1) Un attribut peut être représenté de plusieurs manières :
+- comme une contrainte CHECK, notamment s'il y a peu de valeurs possibles qui ne sont pas amenées à varier (e.g. la pate).
+- comme une table référencée, notamment s'il y a beaucoup de valeurs possibles, avec de nouvelles valeurs qui pourraient être ajoutées (e.g. la base).
+- comme une table intermédiaire (e.g. DetailsTypePizza, DetailsCommandes) si un même champ peut contenir plusieurs valeurs à la fois.
+- comme une table référençant, si un ensemble de champs sont optionnels (e.g. Livraisons).
+
+Le fait que la table Livraisons ai pour clef primaire id_commande permet de s'assurer qu'il ne peut y avoir plus d'une livraison par commande.
+
+2) Créez les requêtes SQL permettant de créer les tables ci-dessus.
+
+Ne pas oublier la contrainte NOT NULL pour les clefs étrangères lorsque cela se justifie.
+
+CREATE TABLE Clients   (id_client     INTEGER PRIMARY KEY AUTOINCREMENT,
+			nom           TEXT NOT NULL,
+			prenom        TEXT NOT NULL) STRICT;
+CREATE TABLE Commandes (id_commande   INTEGER PRIMARY KEY AUTOINCREMENT,
+			id_client     INTEGER NOT NULL REFERENCES Clients) STRICT;
+CREATE TABLE Livraisons(id_commande   INTEGER PRIMARY KEY REFERENCES Clients,
+			date          TEXT NOT NULL,
+			lieu          TEXT NOT NULL) STRICT;
+
+CREATE TABLE Bases     (id_base       INTEGER PRIMARY KEY AUTOINCREMENT,
+			nom	      TEXT NOT NULL) STRICT;
+CREATE TABLE Toppings  (id_topping    INTEGER PRIMARY KEY AUTOINCREMENT,
+			nom	      TEXT NOT NULL) STRICT;
+CREATE TABLE TypesPizza(id_type_pizza INTEGER PRIMARY KEY AUTOINCREMENT,
+			nom	      TEXT NOT NULL,
+			pate	      TEXT CHECK(pate in ('fine', 'épaisse')),
+			id_base	      INTEGER NOT NULL REFERENCES Bases) STRICT;
+
+CREATE TABLE DetailsTypePizza(id_type_pizza INTEGER NOT NULL REFERENCES TypesPizza,
+			      id_topping    INTEGER NOT NULL REFERENCES Toppings) STRICT;
